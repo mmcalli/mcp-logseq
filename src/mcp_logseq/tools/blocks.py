@@ -6,12 +6,13 @@ from mcp.types import Tool, TextContent
 
 import mcp_logseq.tools as _t
 from .. import access
-from .base import ToolHandler, logger
+from .base import ToolHandler, READ_ONLY, WRITE_ADDITIVE, WRITE_DESTRUCTIVE, logger
 # GetBlock reuses GetPageContent's block-tree formatter.
 from .pages import GetPageContentToolHandler
 
 
 class DeleteBlockToolHandler(ToolHandler):
+    annotations = WRITE_DESTRUCTIVE
     access_policy = [
         access.BlockNamespace("block_uuid"),
         access.BlockTag("block_uuid"),
@@ -64,6 +65,7 @@ class DeleteBlockToolHandler(ToolHandler):
 
 
 class UpdateBlockToolHandler(ToolHandler):
+    annotations = WRITE_DESTRUCTIVE
     access_policy = [
         access.BlockNamespace("block_uuid"),
         access.BlockTag("block_uuid"),
@@ -121,6 +123,7 @@ class UpdateBlockToolHandler(ToolHandler):
 
 
 class GetBlockToolHandler(ToolHandler):
+    annotations = READ_ONLY
     """Retrieve a single block by UUID, including its content, properties, and children."""
 
     access_policy = [
@@ -208,6 +211,7 @@ class GetBlockToolHandler(ToolHandler):
 
 
 class InsertNestedBlockToolHandler(ToolHandler):
+    annotations = WRITE_ADDITIVE
     access_policy = [
         access.BlockNamespace("parent_block_uuid"),
         access.BlockTag("parent_block_uuid"),
@@ -299,6 +303,7 @@ class InsertNestedBlockToolHandler(ToolHandler):
 
 
 class SetBlockPropertiesToolHandler(ToolHandler):
+    annotations = WRITE_DESTRUCTIVE
     access_policy = [
         access.BlockNamespace("block_uuid"),
         access.BlockTag("block_uuid"),

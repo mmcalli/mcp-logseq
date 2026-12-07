@@ -14,6 +14,9 @@ from ..access import (
     is_page_blocked as _is_page_blocked,
 )
 from .base import (
+    READ_ONLY,
+    WRITE_ADDITIVE,
+    WRITE_DESTRUCTIVE,
     ToolHandler,
     logger,
     _UUID_REF_PATTERN,
@@ -23,6 +26,7 @@ from .base import (
 
 
 class CreatePageToolHandler(ToolHandler):
+    annotations = WRITE_ADDITIVE
     """
     Create a new page with proper block hierarchy.
 
@@ -138,6 +142,7 @@ Introduction paragraph.
 
 
 class ListPagesToolHandler(ToolHandler):
+    annotations = READ_ONLY
     # No pre-dispatch gate: results are filtered per-page via is_page_blocked.
     access_policy = []
 
@@ -271,6 +276,7 @@ class ListPagesToolHandler(ToolHandler):
 
 
 class GetPageContentToolHandler(ToolHandler):
+    annotations = READ_ONLY
     # Namespace is name-checkable up front; the tag/namespace check on the
     # fetched page stays inline in _run (it needs the page body).
     access_policy = [access.NamespaceName("page_name")]
@@ -467,6 +473,7 @@ class GetPageContentToolHandler(ToolHandler):
 
 
 class DeletePageToolHandler(ToolHandler):
+    annotations = WRITE_DESTRUCTIVE
     access_policy = [
         access.NamespaceName("page_name"),
         access.PageTag("page_name"),
@@ -529,6 +536,7 @@ class DeletePageToolHandler(ToolHandler):
 
 
 class UpdatePageToolHandler(ToolHandler):
+    annotations = WRITE_DESTRUCTIVE
     """
     Update a page with proper block hierarchy support.
 
@@ -652,6 +660,7 @@ YAML frontmatter in content will be merged with explicit properties.""",
 
 
 class FindPagesByPropertyToolHandler(ToolHandler):
+    annotations = READ_ONLY
     """Find pages by property name and optional value."""
 
     # No pre-dispatch gate: results are filtered via is_page_blocked below.
@@ -780,6 +789,7 @@ class FindPagesByPropertyToolHandler(ToolHandler):
 
 
 class RenamePageToolHandler(ToolHandler):
+    annotations = WRITE_DESTRUCTIVE
     # Both names are namespace-gated; the tag guard applies to the existing
     # SOURCE page only (the target is a not-yet-existing page with no tags).
     access_policy = [
@@ -842,6 +852,7 @@ class RenamePageToolHandler(ToolHandler):
 
 
 class GetPageBacklinksToolHandler(ToolHandler):
+    annotations = READ_ONLY
     # Gate the queried page by name; referring pages are filtered in _run.
     access_policy = [access.NamespaceName("page_name")]
 

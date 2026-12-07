@@ -85,6 +85,20 @@ async def test_read_only_app_serves_no_write_tools():
 
 
 @pytest.mark.asyncio
+async def test_list_tools_serves_annotations():
+    """Read tools say readOnlyHint true on the wire; write tools say false."""
+    async with _connected() as (session, _):
+        result = await session.list_tools()
+
+    assert result.tools
+    for tool in result.tools:
+        assert tool.annotations is not None, tool.name
+        assert tool.annotations.read_only_hint is (tool.name not in _WRITE_TOOL_NAMES), tool.name
+    deletes = [t for t in result.tools if t.name in ("delete_page", "delete_block")]
+    assert deletes and all(t.annotations.destructive_hint is True for t in deletes)
+
+
+@pytest.mark.asyncio
 async def test_call_tool_returns_handler_content():
     async with _connected() as (session, handlers):
         handlers["stub_tool"] = StubToolHandler()

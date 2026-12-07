@@ -23,6 +23,7 @@ from mcp_logseq import access
 from mcp_logseq.config import VectorConfig
 from mcp_logseq.namespace import is_namespace_blocked
 from mcp_logseq.tools import ToolHandler
+from mcp_logseq.tools.base import READ_ONLY
 from mcp_logseq.vector.db import VectorDB
 from mcp_logseq.vector.embedder import create_embedder
 from mcp_logseq.vector.state import StateManager
@@ -136,6 +137,7 @@ def _check_watcher_running(db_path: str) -> str:
 
 
 class VectorSearchToolHandler(ToolHandler):
+    annotations = READ_ONLY
     def __init__(self, config: VectorConfig) -> None:
         super().__init__("vector_search")
         self._config = config
@@ -291,6 +293,7 @@ class VectorSearchToolHandler(ToolHandler):
 
 
 class SyncVectorDBToolHandler(ToolHandler):
+    annotations = READ_ONLY
     def __init__(self, config: VectorConfig) -> None:
         super().__init__("sync_vector_db")
         self._config = config
@@ -326,6 +329,7 @@ class SyncVectorDBToolHandler(ToolHandler):
 
 
 class VectorDBStatusToolHandler(ToolHandler):
+    annotations = READ_ONLY
     def __init__(self, config: VectorConfig) -> None:
         super().__init__("vector_db_status")
         self._config = config

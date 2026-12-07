@@ -165,7 +165,7 @@ def build_app(read_only: bool = False) -> tuple[Server, dict]:
     ) -> ListToolsResult:
         """List available tools."""
         logger.debug("Listing tools")
-        tools_list = [th.get_tool_description() for th in handlers.values()]
+        tools_list = [th.describe() for th in handlers.values()]
         logger.debug(f"Found {len(tools_list)} tools")
         return ListToolsResult(tools=tools_list)
 

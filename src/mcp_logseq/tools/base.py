@@ -13,9 +13,18 @@ import logging
 
 from .. import logseq
 from ..settings import get_settings
-from mcp.types import Tool, TextContent
+from mcp.types import Tool, TextContent, ToolAnnotations
 
 logger = logging.getLogger("mcp-logseq")
+
+# MCP tool annotations (spec 2025-03-26). Clients use them as hints: Claude Code's
+# plan mode, for example, runs a tool without a permission prompt only when it
+# declares ``readOnlyHint: true``. ``destructiveHint`` only means something when
+# ``readOnlyHint`` is false; the spec defaults it to true, so additive writers say
+# false explicitly.
+READ_ONLY = ToolAnnotations(read_only_hint=True)
+WRITE_ADDITIVE = ToolAnnotations(read_only_hint=False, destructive_hint=False)
+WRITE_DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True)
 
 
 def _get_db_mode() -> bool:
@@ -72,11 +81,23 @@ class ToolHandler:
     #: itself via ``access.is_page_blocked``).
     access_policy: "list" = []
 
+    #: MCP annotations advertised for this tool in ``tools/list`` (see
+    #: ``READ_ONLY`` / ``WRITE_ADDITIVE`` / ``WRITE_DESTRUCTIVE``). Every served
+    #: handler declares one; ``describe()`` attaches it to the tool description.
+    annotations: "ToolAnnotations | None" = None
+
     def __init__(self, tool_name: str):
         self.name = tool_name
 
     def get_tool_description(self) -> Tool:
         raise NotImplementedError()
+
+    def describe(self) -> Tool:
+        """The tool description as served, with this handler's annotations."""
+        tool = self.get_tool_description()
+        if self.annotations is not None and tool.annotations is None:
+            tool = tool.model_copy(update={"annotations": self.annotations})
+        return tool
 
     def run_tool(self, args: dict) -> list[TextContent]:
         """Enforce the declared access policy, then dispatch to ``_run``.

@@ -6,10 +6,11 @@ from .. import access
 from ..access import (
     is_page_blocked as _is_page_blocked,
 )
-from .base import ToolHandler, logger
+from .base import ToolHandler, READ_ONLY, logger
 
 
 class GetPagesFromNamespaceToolHandler(ToolHandler):
+    annotations = READ_ONLY
     # Gate the queried namespace by name; results are filtered in _run.
     access_policy = [access.NamespaceName("namespace")]
 
@@ -73,6 +74,7 @@ class GetPagesFromNamespaceToolHandler(ToolHandler):
 
 
 class GetPagesTreeFromNamespaceToolHandler(ToolHandler):
+    annotations = READ_ONLY
     # Gate the root namespace by name; the tree is pruned in _run.
     access_policy = [access.NamespaceName("namespace")]
 

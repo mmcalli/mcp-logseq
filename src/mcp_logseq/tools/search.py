@@ -11,10 +11,11 @@ from ..access import (
     is_page_blocked as _is_page_blocked,
 )
 from ..namespace import is_namespace_blocked as _is_namespace_blocked
-from .base import ToolHandler, logger, _UUID_REF_PATTERN
+from .base import ToolHandler, READ_ONLY, logger, _UUID_REF_PATTERN
 
 
 class SearchToolHandler(ToolHandler):
+    annotations = READ_ONLY
     # No pre-dispatch gate: results are filtered via a bespoke fail-closed
     # exclusion set (_build_excluded_page_names) inside _run.
     access_policy = []
@@ -416,6 +417,7 @@ class SearchToolHandler(ToolHandler):
 
 
 class QueryToolHandler(ToolHandler):
+    annotations = READ_ONLY
     """Execute Logseq DSL queries to search pages and blocks."""
 
     # No pre-dispatch gate: page and block results are filtered via a bespoke
